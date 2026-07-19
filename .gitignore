@@ -18,6 +18,9 @@
 build/
 .tectonic/
 
+# Private / per-invoice config (examples are *.tex.example and stay tracked)
+config/*.tex
+
 # Compiled output (regenerierbar aus .tex)
 *.pdf
 

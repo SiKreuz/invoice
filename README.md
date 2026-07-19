@@ -15,22 +15,48 @@ first run — all packages used here are in its standard bundle, so no manual
 TeX Live installation is needed. Also works with `xelatex rechnung.tex` or
 `pdflatex rechnung.tex`.
 
-## Filling it in
+## Configuration
 
-Everything you need to edit is marked with `<PLACEHOLDER>` text.
+Your data lives in two files under `config/`, **not** in `rechnung.tex`:
 
-1. **CONFIG block** (top of `rechnung.tex`) — set once: your name, address,
-   phone, email, `place` (for the date line), tax number (Steuernummer), and
-   bank details (IBAN / BIC / bank).
-2. **INVOICE block** (inside `\begin{document}`) — set per invoice:
-   - `\InvoiceNumber`, `\InvoiceDate`, `\ServicePeriod` (Leistungszeitraum)
-   - the recipient address in `\begin{letter}{...}`
-   - the line items.
+| File | What | Git |
+|---|---|---|
+| `config/sender.tex` | Your static data (name, address, phone, email, bank) | ignored |
+| `config/invoice.tex` | One invoice (recipient, items, number/date, options) | ignored |
+
+Both are gitignored, so nothing private is committed. Committed
+`*.tex.example` templates sit next to them — if a real file is missing, the
+build falls back to the example, so a fresh clone still compiles.
+
+**First-time setup:**
+
+```sh
+cp config/sender.tex.example  config/sender.tex     # fill in once
+cp config/invoice.tex.example config/invoice.tex    # edit per invoice
+tectonic rechnung.tex
+```
+
+Everything to fill in is marked with `<PLACEHOLDER>` text. For each new invoice
+you just edit `config/invoice.tex` again; the generated PDFs are your archive.
+
+### Options (per invoice)
+
+Two switches in `config/invoice.tex` change the German wording automatically:
+
+- `\def\Anrede{Sie}` or `{Du}` — formal vs. informal address (pronouns in the
+  body text and the closing).
+- `\def\Rechnungsart{Dienstleistung}` or `{Artikel}` — services vs. goods
+  (intro line and the private-sale / services tax note).
+
+`\Greeting` is set by hand (it's name/gender specific), e.g.
+`Sehr geehrte Damen und Herren`, `Sehr geehrter Herr Müller`, or `Hallo Max`.
+All wording variants live in one "Phrasebook" block in `rechnung.tex`.
 
 ### Line items
 
-Each item is one line. Quantity and unit price must be plain numbers (use a
-`.` as decimal point in the source; output is formatted German-style with `,`):
+In `config/invoice.tex`, each item is one `\LineItem` line inside `\Positionen`.
+Quantity and unit price must be plain numbers (use a `.` as decimal point in the
+source; output is formatted German-style with `,`):
 
 ```latex
 \LineItem{1}{Nachhilfe Mathematik (Einzelstunde)}{8}{25}
@@ -67,6 +93,6 @@ mandatory under § 14 UStG, so re-add them if they apply to you:
 - Numbers use the German format `1.234,50` via `siunitx`.
 - All LaTeX commands and code comments are in English; only the text that
   appears on the invoice is German.
-- Build artifacts (including `rechnung.pdf`) are git-ignored — see
-  `.gitignore`. Nothing personal is committed as long as the placeholders stay
-  in place until you fill them in locally.
+- Build artifacts (including `rechnung.pdf`) and your `config/*.tex` files are
+  git-ignored — see `.gitignore`. `rechnung.tex` and the `*.example` files hold
+  no personal data, so nothing private is committed.

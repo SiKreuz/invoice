@@ -1,0 +1,38 @@
+% =============================================================================
+%  invoice.tex  --  data for ONE invoice (edit for each new invoice)
+%  -----------------------------------------------------------------------------
+%  Copy this file to  config/invoice.tex  and adjust per invoice.
+%  config/invoice.tex is gitignored. The generated PDFs are your archive.
+% =============================================================================
+
+% --- Invoice number / date ---------------------------------------------------
+\newcommand{\InvoiceNumber}{2026-001}
+\newcommand{\InvoiceDate}{18.07.2026}
+\newcommand{\PaymentDays}{14}          % payment term in days
+
+% --- Options -----------------------------------------------------------------
+%  \Anrede:      Sie | Du          -> pronouns in the body + closing
+%  \Rechnungsart: Dienstleistung | Artikel  -> intro line + tax note wording
+\def\Anrede{Sie}
+\def\Rechnungsart{Dienstleistung}
+
+% --- Recipient ---------------------------------------------------------------
+%  \Greeting is the full salutation line (name/gender specific), e.g.
+%    Sie  -> Sehr geehrte Damen und Herren   /  Sehr geehrter Herr Müller
+%    Du   -> Hallo Max
+\newcommand{\Greeting}{Sehr geehrte Damen und Herren}
+\newcommand{\RecipientAddress}{%
+  <KUNDE NAME>\\
+  <KUNDE STRASSE HAUSNR>\\
+  <KUNDE PLZ ORT>%
+}
+
+% --- Line items --------------------------------------------------------------
+%  \LineItem{Pos.}{Beschreibung}{Menge}{Einzelpreis}
+%  Menge and Einzelpreis must be plain numbers (use . as decimal point).
+%  The line total and the grand total are calculated automatically.
+\newcommand{\Positionen}{%
+  \LineItem{1}{Nachhilfe Mathematik (Einzelstunde)}{8}{25}%
+  \LineItem{2}{Nachhilfe Physik (Einzelstunde)}{4}{25}%
+  \LineItem{3}{Erstellung Übungsmaterial (Pauschale)}{1}{40}%
+}

@@ -1,0 +1,20 @@
+% =============================================================================
+%  sender.tex  --  your static sender / payment data (rarely changes)
+%  -----------------------------------------------------------------------------
+%  Copy this file to  config/sender.tex  and fill in your details.
+%  config/sender.tex is gitignored, so nothing private is committed.
+% =============================================================================
+\setkomavar{fromname}{<DEIN NAME>}
+\setkomavar{street}{<STRASSE HAUSNR>}
+\setkomavar{city}{<PLZ ORT>}
+\setkomavar{fromphone}{<TELEFON>}
+\setkomavar{fromemail}{<E-MAIL>}
+\setkomavar{place}{<ORT>}                 % place for the "place, date" line
+
+\setkomavar{bank}{<KREDITINSTITUT>}
+\setkomavar{iban}{<IBAN>}
+\setkomavar{bic}{<BIC>}
+
+% Optional. § 14 UStG generally still requires the tax number on invoices over
+% 250 EUR gross; set it here and re-enable the "Steuer" line in rechnung.tex.
+% \setkomavar{taxnumber}{<STEUERNUMMER>}

@@ -58,6 +58,7 @@
 \usepackage{siunitx}          % right-aligned amount/number formatting
 \usepackage{xfp}              % \fpeval -- automatic sum calculation
 \usepackage{xcolor}           % light-gray labels in the info block
+\usepackage{etoolbox}         % \ifdefstring for the Du/Sie & Artikel switches
 
 % --- German number format: 1.234,50 ------------------------------------------
 \sisetup{
@@ -71,31 +72,25 @@
 }
 
 % =============================================================================
-%  CONFIG  --  your fixed sender / payment data (fill in once)
+%  CONFIG  --  variable declarations; the VALUES live in config/sender.tex
 % =============================================================================
-% street and city kept separate so the footer can show them inline while the
-% letterhead shows them on two lines
+% street and city are separate so the footer can show them inline while the
+% letterhead shows them on two lines.
 \newkomavar{street}
 \newkomavar{city}
-\setkomavar{street}{<STRASSE HAUSNR>}
-\setkomavar{city}{<PLZ ORT>}
-
-\setkomavar{fromname}{<DEIN NAME>}
-\setkomavar{fromaddress}{\usekomavar{street}\\\usekomavar{city}}
-\setkomavar{fromphone}{<TELEFON>}
-\setkomavar{fromemail}{<E-MAIL>}
-\setkomavar{place}{<ORT>}                 % place for the "place, date" line
-\setkomavar{signature}{<DEIN NAME>}       % signature below the closing
-
 % custom variables for the letter foot
 \newkomavar{taxnumber}
 \newkomavar{iban}
 \newkomavar{bic}
 \newkomavar{bank}
-\setkomavar{taxnumber}{<STEUERNUMMER>}
-\setkomavar{iban}{<IBAN>}
-\setkomavar{bic}{<BIC>}
-\setkomavar{bank}{<KREDITINSTITUT>}
+
+% derived from the values above -- stays in the template, not in the config
+\setkomavar{fromaddress}{\usekomavar{street}\\\usekomavar{city}}
+\setkomavar{signature}{\usekomavar{fromname}}   % signature below the closing
+
+% Your static sender data. Real file is gitignored; falls back to the committed
+% example so a fresh clone still compiles.
+\InputIfFileExists{config/sender.tex}{}{\input{config/sender.tex.example}}
 
 % --- Letterhead: prominent name, address in soft gray, gray phone/email labels
 %     (same gray-label look as the invoice info block) ------------------------
@@ -139,12 +134,54 @@
   #1 & #2 & {\num[round-mode=none]{#3}} & #4 & \LineTotal \\%
 }
 
+% =============================================================================
+%  Phrasebook  --  German wording selected from the config options:
+%    \Anrede       = Sie | Du            (formal / informal address)
+%    \Rechnungsart = Dienstleistung | Artikel
+%  \ifdefstring is evaluated when the phrase is used, so \Total inside
+%  \PaymentText resolves to the final sum.
+% =============================================================================
+% Intro line after the greeting (depends on both options)
+\newcommand{\IntroText}{%
+  \ifdefstring{\Rechnungsart}{Dienstleistung}{%
+    \ifdefstring{\Anrede}{Du}%
+      {vielen Dank für deinen Auftrag. Für die erbrachten Leistungen berechne ich dir wie folgt:}%
+      {vielen Dank für Ihren Auftrag. Für die erbrachten Leistungen berechne ich Ihnen wie folgt:}%
+  }{%
+    \ifdefstring{\Anrede}{Du}%
+      {für die folgenden Artikel berechne ich dir wie folgt:}%
+      {für die folgenden Artikel berechne ich Ihnen wie folgt:}%
+  }%
+}
+% Kleinunternehmer tax note (depends on Rechnungsart)
+\newcommand{\TaxNote}{%
+  \ifdefstring{\Rechnungsart}{Dienstleistung}%
+    {Bei den erbrachten Leistungen handelt es sich um privat durchgeführte Arbeiten. Nach der Kleinunternehmerregelung laut § 19 UStG entfällt die Verrechnung der Umsatzsteuer.}%
+    {Es handelt sich um einen privaten Verkauf. Nach der Kleinunternehmerregelung laut § 19 UStG entfällt die Verrechnung der Umsatzsteuer.}%
+}
+% Payment request (depends on Anrede); uses \PaymentDays, \Total, \InvoiceNumber
+\newcommand{\PaymentText}{%
+  \ifdefstring{\Anrede}{Du}%
+    {Bitte überweise den Gesamtbetrag von \textbf{\num{\Total}\,\euro} innerhalb von \PaymentDays{} Tagen ohne Abzug auf das im Brieffuß genannte Konto. Als Verwendungszweck gib bitte die Rechnungsnummer \InvoiceNumber{} an.}%
+    {Bitte überweisen Sie den Gesamtbetrag von \textbf{\num{\Total}\,\euro} innerhalb von \PaymentDays{} Tagen ohne Abzug auf das im Brieffuß genannte Konto. Als Verwendungszweck geben Sie bitte die Rechnungsnummer \InvoiceNumber{} an.}%
+}
+% Closing (depends on Anrede)
+\newcommand{\ClosingText}{\ifdefstring{\Anrede}{Du}{Viele Grüße}{Mit freundlichen Grüßen}}
+
 \begin{document}
 % =============================================================================
-%  INVOICE  --  adjust per invoice
+%  INVOICE  --  per-invoice data lives in config/invoice.tex (gitignored);
+%  falls back to the committed example so a fresh clone still compiles.
 % =============================================================================
-\newcommand{\InvoiceNumber}{2026-001}
-\newcommand{\InvoiceDate}{18.07.2026}
+\InputIfFileExists{config/invoice.tex}{}{\input{config/invoice.tex.example}}
+% safety defaults if a config omits an option
+\providecommand{\Anrede}{Sie}
+\providecommand{\Rechnungsart}{Dienstleistung}
+\providecommand{\PaymentDays}{14}
+\providecommand{\Greeting}{Sehr geehrte Damen und Herren}
+\providecommand{\RecipientAddress}{}
+\providecommand{\Positionen}{}
+
 \setkomavar{date}{\InvoiceDate}
 \setkomavar{subject}{Rechnung}
 
@@ -156,16 +193,11 @@
 }
 
 % recipient address (appears in the address window)
-\begin{letter}{%
-  <KUNDE NAME>\\
-  <KUNDE STRASSE HAUSNR>\\
-  <KUNDE PLZ ORT>%
-}
+\begin{letter}{\RecipientAddress}
 
-\opening{Sehr geehrte Damen und Herren,}
+\opening{\Greeting,}
 
-vielen Dank für Ihren Auftrag. Für die erbrachten Leistungen berechne ich Ihnen
-wie folgt:
+\IntroText
 
 \medskip
 % ---------------------------------------------------------------------------
@@ -181,9 +213,7 @@ wie folgt:
   % tabularx typesets the body several times to measure column widths, so
   % reset the running total on each pass to avoid multiple accumulation:
   \noalign{\gdef\Total{0}}%
-  \LineItem{1}{Nachhilfe Mathematik (Einzelstunde)}{8}{25}
-  \LineItem{2}{Nachhilfe Physik (Einzelstunde)}{4}{25}
-  \LineItem{3}{Erstellung Übungsmaterial (Pauschale)}{1}{40}
+  \Positionen
   \midrule
   % label goes in the 4th column, not \multicolumn (spanning the X column
   % would break tabularx's width calculation):
@@ -192,14 +222,12 @@ wie folgt:
 \end{tabularx}
 
 \medskip
-\noindent Bei den erbrachten Leistungen handelt es sich um privat durchgeführte Arbeiten.
-Nach der Kleinunternehmerregelung laut § 19 UStG entfällt die Verrechnung der Umsatzsteuer.
+\noindent \TaxNote
 
 \medskip
-\noindent Bitte überweisen Sie den Gesamtbetrag von \textbf{\num{\Total}\,\euro} innerhalb von 30 Tagen ohne Abzug auf das im Brieffuß genannte Konto.
-Als Verwendungszweck geben Sie bitte die Rechnungsnummer \InvoiceNumber{} an.
+\noindent \PaymentText
 
-\closing{Mit freundlichen Grüßen}
+\closing{\ClosingText}
 
 \end{letter}
 \end{document}
