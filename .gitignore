@@ -1,0 +1,25 @@
+# LaTeX / Tectonic build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.bcf
+*.blg
+*.run.xml
+*.xdv
+
+# Tectonic cache / build directory
+build/
+.tectonic/
+
+# Compiled output (regenerierbar aus .tex)
+*.pdf
+
+# macOS
+.DS_Store

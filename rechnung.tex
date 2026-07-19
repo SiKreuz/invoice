@@ -1,0 +1,205 @@
+% =============================================================================
+%  Invoice template for a German small business ("Kleinunternehmer", sec. 19 UStG)
+%  -----------------------------------------------------------------------------
+%  Compile with Tectonic:   tectonic rechnung.tex
+%  (also compiles with XeLaTeX / pdfLaTeX)
+%
+%  Base: KOMA-Script scrlttr2 (DIN 5008 business letter). No need to rebuild the
+%  wheel -- scrlttr2 handles the address window, folding marks and letter foot.
+%
+%  ==>  Fill in the CONFIG block (your data) once, then the INVOICE block
+%       (recipient, number, line items) per invoice.
+% =============================================================================
+\documentclass[
+  fontsize=11pt,
+  parskip=half,           % vertical gap between paragraphs instead of indent
+  foldmarks=true,         % folding marks for window envelopes
+  fromalign=right,        % sender block in the top-right corner
+  fromphone=true,         % show phone in the letterhead
+  fromemail=true,         % show email in the letterhead
+  DIV=13,                 % wider text block / smaller margins than KOMA default
+  locfield=wide,          % wider info block so each line fits on one line
+  version=last,
+]{scrlttr2}
+
+% --- Fonts: Lato, a clean humanist sans-serif for the whole document ---------
+%     Engine-independent (Tectonic = XeTeX, else pdfLaTeX); Lato ships in
+%     Tectonic's bundle, so nothing needs to be installed. On XeTeX we load
+%     only the 4 faces we actually use (keeps the font log quiet); \euro is
+%     Lato's own glyph. On pdfLaTeX the lato + eurosym packages do the same.
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage[default]{lato}
+  \usepackage{eurosym}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Lato}[
+    Extension     = .ttf,
+    UprightFont   = *-Regular,
+    BoldFont      = *-Bold,
+    ItalicFont    = *-Italic,
+    BoldItalicFont= *-BoldItalic,
+  ]
+  \setsansfont{Lato}[
+    Extension     = .ttf,
+    UprightFont   = *-Regular,
+    BoldFont      = *-Bold,
+    ItalicFont    = *-Italic,
+    BoldItalicFont= *-BoldItalic,
+  ]
+  \newcommand{\euro}{€}   % Lato provides a euro glyph -> no eurosym font needed
+\fi
+
+\usepackage[ngerman]{babel}   % German language and hyphenation
+\usepackage{booktabs}         % \toprule \midrule \bottomrule
+\usepackage{tabularx}         % stretchable description column
+\usepackage{siunitx}          % right-aligned amount/number formatting
+\usepackage{xfp}              % \fpeval -- automatic sum calculation
+\usepackage{xcolor}           % light-gray labels in the info block
+
+% --- German number format: 1.234,50 ------------------------------------------
+\sisetup{
+  mode                  = text,   % typeset numbers in the text font (Lato),
+                                  % not Computer Modern math -> consistent look
+  output-decimal-marker = {,},
+  group-separator       = {.},
+  group-minimum-digits  = 4,
+  round-mode            = places,
+  round-precision       = 2,
+}
+
+% =============================================================================
+%  CONFIG  --  your fixed sender / payment data (fill in once)
+% =============================================================================
+% street and city kept separate so the footer can show them inline while the
+% letterhead shows them on two lines
+\newkomavar{street}
+\newkomavar{city}
+\setkomavar{street}{<STRASSE HAUSNR>}
+\setkomavar{city}{<PLZ ORT>}
+
+\setkomavar{fromname}{<DEIN NAME>}
+\setkomavar{fromaddress}{\usekomavar{street}\\\usekomavar{city}}
+\setkomavar{fromphone}{<TELEFON>}
+\setkomavar{fromemail}{<E-MAIL>}
+\setkomavar{place}{<ORT>}                 % place for the "place, date" line
+\setkomavar{signature}{<DEIN NAME>}       % signature below the closing
+
+% custom variables for the letter foot
+\newkomavar{taxnumber}
+\newkomavar{iban}
+\newkomavar{bic}
+\newkomavar{bank}
+\setkomavar{taxnumber}{<STEUERNUMMER>}
+\setkomavar{iban}{<IBAN>}
+\setkomavar{bic}{<BIC>}
+\setkomavar{bank}{<KREDITINSTITUT>}
+
+% --- Letterhead: prominent name, address in soft gray, gray phone/email labels
+%     (same gray-label look as the invoice info block) ------------------------
+\setkomavar{firsthead}{%
+  \parbox[t]{\useplength{firstheadwidth}}{\raggedleft
+    {\large\bfseries\usekomavar{fromname}}\\[3pt]
+    \footnotesize\color{black!70}
+    \usekomavar{street}\\
+    \usekomavar{city}\\[3pt]
+    \textcolor{black!55}{Tel.}~\textcolor{black!85}{\usekomavar{fromphone}}\\
+    \textcolor{black!55}{E-Mail}~\textcolor{black!85}{\usekomavar{fromemail}}%
+  }%
+}
+
+% subtle middot separator for the inline footer
+\newcommand{\footsep}{\hspace{0.6em}\textcolor{black!35}{\textperiodcentered}\hspace{0.6em}}
+
+% --- Letter foot: thin rule + two centered, gray info lines -------------------
+\setkomavar{firstfoot}{%
+  \parbox[t]{\textwidth}{\centering\footnotesize\color{black!60}%
+    \textcolor{black!20}{\rule{\textwidth}{0.4pt}}\\[5pt]
+    \usekomavar{fromname}\footsep \usekomavar{street}\footsep \usekomavar{city}\\[2pt]
+    \usekomavar{bank}\footsep IBAN~\usekomavar{iban}\footsep BIC~\usekomavar{bic}%
+    % Steuernummer removed on request. Note: § 14 UStG generally still requires
+    % the tax number on invoices over 250 EUR gross -- to re-add, append:
+    % \footsep St.-Nr.~\usekomavar{taxnumber}
+  }%
+}
+
+% =============================================================================
+%  Helper macro for invoice line items (with automatic sum)
+%    \LineItem{Pos.}{Description}{Quantity}{UnitPrice}
+%    line total = quantity * unit price; running \Total is accumulated.
+%  \Total and \LineTotal are set globally (\xdef) so siunitx can read them
+%  back inside the S columns.
+% =============================================================================
+\newcommand{\Total}{0}
+\newcommand{\LineItem}[4]{%
+  \xdef\LineTotal{\fpeval{round(#3*#4,2)}}%
+  \xdef\Total{\fpeval{round(\Total+\LineTotal,2)}}%
+  #1 & #2 & {\num[round-mode=none]{#3}} & #4 & \LineTotal \\%
+}
+
+\begin{document}
+% =============================================================================
+%  INVOICE  --  adjust per invoice
+% =============================================================================
+\newcommand{\InvoiceNumber}{2026-001}
+\newcommand{\InvoiceDate}{18.07.2026}
+\setkomavar{date}{\InvoiceDate}
+\setkomavar{subject}{Rechnung}
+
+% info block in the letterhead (right column, below the email) -> easy to find.
+% Labels are set in a light gray so the values stand out.
+\setkomavar{location}{\raggedleft\footnotesize
+  \textcolor{black!55}{Rechnungsnr.:} \InvoiceNumber\\
+  \textcolor{black!55}{Rechnungsdatum:} \InvoiceDate
+}
+
+% recipient address (appears in the address window)
+\begin{letter}{%
+  <KUNDE NAME>\\
+  <KUNDE STRASSE HAUSNR>\\
+  <KUNDE PLZ ORT>%
+}
+
+\opening{Sehr geehrte Damen und Herren,}
+
+vielen Dank für Ihren Auftrag. Für die erbrachten Leistungen berechne ich Ihnen
+wie folgt:
+
+\medskip
+% ---------------------------------------------------------------------------
+%  Line items -- enter your services here (quantity/unit price must be numeric)
+% ---------------------------------------------------------------------------
+% target width trimmed by ~11pt: siunitx S columns reserve slightly more than
+% tabularx accounts for, which otherwise overfills the line by 10.95pt.
+\noindent\begin{tabularx}{\dimexpr\linewidth-11pt\relax}{@{} l X r S[table-format=4.2] S[table-format=5.2] @{}}
+  \toprule
+  \textbf{Pos.} & \textbf{Beschreibung} & \textbf{Menge}
+    & {\textbf{Einzelpreis (\euro)}} & {\textbf{Gesamt (\euro)}} \\
+  \midrule
+  % tabularx typesets the body several times to measure column widths, so
+  % reset the running total on each pass to avoid multiple accumulation:
+  \noalign{\gdef\Total{0}}%
+  \LineItem{1}{Nachhilfe Mathematik (Einzelstunde)}{8}{25}
+  \LineItem{2}{Nachhilfe Physik (Einzelstunde)}{4}{25}
+  \LineItem{3}{Erstellung Übungsmaterial (Pauschale)}{1}{40}
+  \midrule
+  % label goes in the 4th column, not \multicolumn (spanning the X column
+  % would break tabularx's width calculation):
+  & & & {\textbf{Gesamtbetrag}} & {\textbf{\num{\Total}}} \\
+  \bottomrule
+\end{tabularx}
+
+\medskip
+\noindent Bei den erbrachten Leistungen handelt es sich um privat durchgeführte Arbeiten.
+Nach der Kleinunternehmerregelung laut § 19 UStG entfällt die Verrechnung der Umsatzsteuer.
+
+\medskip
+\noindent Bitte überweisen Sie den Gesamtbetrag von \textbf{\num{\Total}\,\euro} innerhalb von 30 Tagen ohne Abzug auf das im Brieffuß genannte Konto.
+Als Verwendungszweck geben Sie bitte die Rechnungsnummer \InvoiceNumber{} an.
+
+\closing{Mit freundlichen Grüßen}
+
+\end{letter}
+\end{document}
