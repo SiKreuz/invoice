@@ -101,7 +101,8 @@
     \usekomavar{street}\\
     \usekomavar{city}\\[3pt]
     \textcolor{black!55}{Tel.}~\textcolor{black!85}{\usekomavar{fromphone}}\\
-    \textcolor{black!55}{E-Mail}~\textcolor{black!85}{\usekomavar{fromemail}}%
+    \textcolor{black!55}{E-Mail}~\textcolor{black!85}{\usekomavar{fromemail}}\\
+    \textcolor{black!55}{St.-Nr.}~\textcolor{black!85}{\usekomavar{taxnumber}}%
   }%
 }
 
@@ -112,11 +113,9 @@
 \setkomavar{firstfoot}{%
   \parbox[t]{\textwidth}{\centering\footnotesize\color{black!60}%
     \textcolor{black!20}{\rule{\textwidth}{0.4pt}}\\[5pt]
-    \usekomavar{fromname}\footsep \usekomavar{street}\footsep \usekomavar{city}\\[2pt]
+    \usekomavar{fromname}\footsep \usekomavar{street}\footsep \usekomavar{city}%
+    \footsep St.-Nr.~\usekomavar{taxnumber}\\[2pt]
     \usekomavar{bank}\footsep IBAN~\usekomavar{iban}\footsep BIC~\usekomavar{bic}%
-    % Steuernummer removed on request. Note: § 14 UStG generally still requires
-    % the tax number on invoices over 250 EUR gross -- to re-add, append:
-    % \footsep St.-Nr.~\usekomavar{taxnumber}
   }%
 }
 

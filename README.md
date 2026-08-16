@@ -76,12 +76,11 @@ Included by default:
 - Description, quantity and net price per item, and the total
 - §19 note (replaces the VAT rate/amount):
   *„Gemäß § 19 UStG wird keine Umsatzsteuer berechnet."*
+- **Steuernummer** in the letter foot (set `taxnumber` in `config/sender.tex`)
 
-Currently **not shown** (removed on request) — note these are normally still
-mandatory under § 14 UStG, so re-add them if they apply to you:
+Currently **not shown** — note this is normally still mandatory under § 14 UStG,
+so re-add it if it applies to you:
 
-- **Steuernummer / USt-IdNr** — required on invoices over 250 € gross. Re-enable
-  the commented-out "Steuer" block in `\setkomavar{firstfoot}{…}`.
 - **Leistungsdatum / Leistungszeitraum** (time of supply) — required even when it
   equals the invoice date. Re-add a line in the info block or the body, e.g.
   *„Leistungsdatum entspricht Rechnungsdatum."*

@@ -15,6 +15,7 @@
 \setkomavar{iban}{<IBAN>}
 \setkomavar{bic}{<BIC>}
 
-% Optional. § 14 UStG generally still requires the tax number on invoices over
-% 250 EUR gross; set it here and re-enable the "Steuer" line in rechnung.tex.
-% \setkomavar{taxnumber}{<STEUERNUMMER>}
+% § 14 UStG generally requires the tax number on invoices over 250 EUR gross.
+% Shown in the letter foot; to hide it, remove the "St.-Nr." part from
+% \setkomavar{firstfoot}{...} in rechnung.tex.
+\setkomavar{taxnumber}{<STEUERNUMMER>}
