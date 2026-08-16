@@ -7,17 +7,17 @@ LaTeX invoice template for a German small business under **§ 19 UStG**
 ## Compile
 
 ```sh
-tectonic rechnung.tex
+tectonic invoice.tex
 ```
 
-Produces `rechnung.pdf`. Tectonic downloads any missing LaTeX packages on the
+Produces `invoice.pdf`. Tectonic downloads any missing LaTeX packages on the
 first run — all packages used here are in its standard bundle, so no manual
-TeX Live installation is needed. Also works with `xelatex rechnung.tex` or
-`pdflatex rechnung.tex`.
+TeX Live installation is needed. Also works with `xelatex invoice.tex` or
+`pdflatex invoice.tex`.
 
 ## Configuration
 
-Your data lives in two files under `config/`, **not** in `rechnung.tex`:
+Your data lives in two files under `config/`, **not** in `invoice.tex`:
 
 | File | What | Git |
 |---|---|---|
@@ -33,7 +33,7 @@ build falls back to the example, so a fresh clone still compiles.
 ```sh
 cp config/sender.tex.example  config/sender.tex     # fill in once
 cp config/invoice.tex.example config/invoice.tex    # edit per invoice
-tectonic rechnung.tex
+tectonic invoice.tex
 ```
 
 Everything to fill in is marked with `<PLACEHOLDER>` text. For each new invoice
@@ -50,7 +50,9 @@ Two switches in `config/invoice.tex` change the German wording automatically:
 
 `\Greeting` is set by hand (it's name/gender specific), e.g.
 `Sehr geehrte Damen und Herren`, `Sehr geehrter Herr Müller`, or `Hallo Max`.
-All wording variants live in one "Phrasebook" block in `rechnung.tex`.
+All wording variants live in one "Phrasebook" block in `invoice.tex` (the
+template at the repo root — not to be confused with `config/invoice.tex`, which
+holds one invoice's data).
 
 ### Line items
 
@@ -76,7 +78,8 @@ Included by default:
 - Description, quantity and net price per item, and the total
 - §19 note (replaces the VAT rate/amount):
   *„Gemäß § 19 UStG wird keine Umsatzsteuer berechnet."*
-- **Steuernummer** in the letter foot (set `taxnumber` in `config/sender.tex`)
+- **Steuernummer** in the letterhead and the letter foot (set `taxnumber` in
+  `config/sender.tex`)
 
 Currently **not shown** — note this is normally still mandatory under § 14 UStG,
 so re-add it if it applies to you:
@@ -92,6 +95,6 @@ so re-add it if it applies to you:
 - Numbers use the German format `1.234,50` via `siunitx`.
 - All LaTeX commands and code comments are in English; only the text that
   appears on the invoice is German.
-- Build artifacts (including `rechnung.pdf`) and your `config/*.tex` files are
-  git-ignored — see `.gitignore`. `rechnung.tex` and the `*.example` files hold
+- Build artifacts (including `invoice.pdf`) and your `config/*.tex` files are
+  git-ignored — see `.gitignore`. `invoice.tex` and the `*.example` files hold
   no personal data, so nothing private is committed.

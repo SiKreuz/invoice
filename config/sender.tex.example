@@ -16,6 +16,7 @@
 \setkomavar{bic}{<BIC>}
 
 % § 14 UStG generally requires the tax number on invoices over 250 EUR gross.
-% Shown in the letter foot; to hide it, remove the "St.-Nr." part from
-% \setkomavar{firstfoot}{...} in rechnung.tex.
+% Shown in the letterhead and the letter foot; to hide it, remove the "St.-Nr."
+% parts from \setkomavar{firsthead}{...} / \setkomavar{firstfoot}{...} in
+% invoice.tex.
 \setkomavar{taxnumber}{<STEUERNUMMER>}
