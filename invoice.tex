@@ -69,6 +69,7 @@
   group-minimum-digits  = 4,
   round-mode            = places,
   round-precision       = 2,
+  reset-text-series     = false,
 }
 
 % =============================================================================
@@ -121,7 +122,7 @@
 
 % =============================================================================
 %  Helper macro for invoice line items (with automatic numbering and sum)
-%    \LineItem{Description}{Quantity}{UnitPrice}
+%    \LineItem[Date]{Description}{Quantity}{UnitPrice}   (date is optional)
 %    line total = quantity * unit price; running \Total is accumulated.
 %  The position number (\Pos) counts up by one per item.
 %  \Pos, \Total and \LineTotal are set globally (\xdef) so siunitx can read them
@@ -129,11 +130,11 @@
 % =============================================================================
 \newcommand{\Total}{0}
 \newcommand{\Pos}{0}
-\newcommand{\LineItem}[3]{%
+\newcommand{\LineItem}[4][]{%
   \xdef\Pos{\inteval{\Pos+1}}%
-  \xdef\LineTotal{\fpeval{round(#2*#3,2)}}%
+  \xdef\LineTotal{\fpeval{round(#3*#4,2)}}%
   \xdef\Total{\fpeval{round(\Total+\LineTotal,2)}}%
-  \Pos & #1 & {\num[round-mode=none]{#2}} & #3 & \LineTotal \\%
+  \Pos & #2 & #1 & {\num[round-mode=none]{#3}} & #4 & \LineTotal \\%
 }
 
 % =============================================================================
@@ -143,7 +144,8 @@
 %  \ifdefstring is evaluated when the phrase is used, so \Total inside
 %  \PaymentText resolves to the final sum.
 % =============================================================================
-% Intro line after the greeting (depends on both options)
+% Intro line after the greeting (depends on both options); a config can replace
+% it for one invoice with \renewcommand{\IntroText}{...}
 \newcommand{\IntroText}{%
   \ifdefstring{\Rechnungsart}{Dienstleistung}{%
     \ifdefstring{\Anrede}{Du}%
@@ -197,6 +199,8 @@
 % recipient address (appears in the address window)
 \begin{letter}{\RecipientAddress}
 
+% use the free space above the letter foot, so the closing stays on page 1
+\enlargethispage{6\baselineskip}
 \opening{\Greeting,}
 
 \IntroText
@@ -207,21 +211,23 @@
 % ---------------------------------------------------------------------------
 % target width trimmed by ~11pt: siunitx S columns reserve slightly more than
 % tabularx accounts for, which otherwise overfills the line by 10.95pt.
-\noindent\begin{tabularx}{\dimexpr\linewidth-11pt\relax}{@{} l X r S[table-format=4.2] S[table-format=5.2] @{}}
+% tighter columns leave room for the description; slightly taller rows
+\begingroup\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.15}%
+\noindent\begin{tabularx}{\dimexpr\linewidth-11pt\relax}{@{} l >{\raggedright\arraybackslash}X l r S[table-format=4.2] S[table-format=5.2] @{}}
   \toprule
-  \textbf{Pos.} & \textbf{Beschreibung} & \textbf{Menge}
-    & {\textbf{Einzelpreis (\euro)}} & {\textbf{Gesamt (\euro)}} \\
+  \textbf{Pos.} & \textbf{Beschreibung} & \textbf{Datum} & \textbf{Menge}
+    & {\textbf{Preis (\euro)}} & {\textbf{Gesamt (\euro)}} \\
   \midrule
   % tabularx typesets the body several times to measure column widths, so
   % reset the position and running total on each pass to avoid accumulation:
   \noalign{\gdef\Pos{0}\gdef\Total{0}}%
   \Positionen
   \midrule
-  % label goes in the 4th column, not \multicolumn (spanning the X column
+  % label goes in the 5th column, not \multicolumn (spanning the X column
   % would break tabularx's width calculation):
-  & & & {\textbf{Gesamtbetrag}} & {\textbf{\num{\Total}}} \\
+  & & & & {\textbf{Gesamtbetrag}} & \multicolumn{1}{r@{}}{\textbf{\num{\Total}}} \\
   \bottomrule
-\end{tabularx}
+\end{tabularx}\par\endgroup
 
 \medskip
 \noindent \TaxNote

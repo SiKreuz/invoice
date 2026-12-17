@@ -61,14 +61,20 @@ Quantity and unit price must be plain numbers (use a `.` as decimal point in the
 source; output is formatted German-style with `,`):
 
 ```latex
-\LineItem{Nachhilfe Mathematik (Einzelstunde)}{8}{25}
-%         Beschreibung                        Menge Einzelpreis
+\LineItem[06.07.2026]{Nachhilfe Mathematik (Einzelstunde)}{1}{25}
+%         Datum       Beschreibung                        Menge Einzelpreis
 ```
+
+The date (*Leistungsdatum*) is optional; without `[...]` the **Datum** cell stays
+empty.
 
 The position number (**Pos.**), the line total (`Menge × Einzelpreis`) and the
 **Gesamtbetrag** are calculated automatically — you never number or add anything
 up by hand. Add or remove `\LineItem`
 rows as needed.
+
+To change the intro line for a single invoice, add
+`\renewcommand{\IntroText}{...}` to `config/invoice.tex`.
 
 ## German invoice requirements (§ 14 UStG)
 
@@ -82,12 +88,11 @@ Included by default:
 - **Steuernummer** in the letterhead and the letter foot (set `taxnumber` in
   `config/sender.tex`)
 
-Currently **not shown** — note this is normally still mandatory under § 14 UStG,
-so re-add it if it applies to you:
+Up to you, per line item:
 
-- **Leistungsdatum / Leistungszeitraum** (time of supply) — required even when it
-  equals the invoice date. Re-add a line in the info block or the body, e.g.
-  *„Leistungsdatum entspricht Rechnungsdatum."*
+- **Leistungsdatum / Leistungszeitraum** (time of supply) — normally mandatory,
+  even when it equals the invoice date. Shown in the **Datum** column, so fill in
+  the date of every `\LineItem`.
 
 > Not legal/tax advice — check your details against your own situation.
 

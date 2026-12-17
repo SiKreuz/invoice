@@ -27,12 +27,17 @@
   <KUNDE PLZ ORT>%
 }
 
+% --- Intro line (optional) ---------------------------------------------------
+%  Uncomment to replace the default intro wording for this invoice:
+% \renewcommand{\IntroText}{für die folgenden Auftritte berechne ich Ihnen folgende Gagen:}
+
 % --- Line items --------------------------------------------------------------
-%  \LineItem{Beschreibung}{Menge}{Einzelpreis}
+%  \LineItem[Datum]{Beschreibung}{Menge}{Einzelpreis}
+%  Datum is the date of supply (Leistungsdatum); [Datum] may be left out.
 %  Menge and Einzelpreis must be plain numbers (use . as decimal point).
 %  The position number, line total and grand total are calculated automatically.
 \newcommand{\Positionen}{%
-  \LineItem{Nachhilfe Mathematik (Einzelstunde)}{8}{25}%
-  \LineItem{Nachhilfe Physik (Einzelstunde)}{4}{25}%
-  \LineItem{Erstellung Übungsmaterial (Pauschale)}{1}{40}%
+  \LineItem[06.07.2026]{Nachhilfe Mathematik (Einzelstunde)}{1}{25}%
+  \LineItem[08.07.2026]{Nachhilfe Physik (Einzelstunde)}{1}{25}%
+  \LineItem[10.07.2026]{Erstellung Übungsmaterial (Pauschale)}{1}{40}%
 }
