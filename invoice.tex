@@ -120,17 +120,20 @@
 }
 
 % =============================================================================
-%  Helper macro for invoice line items (with automatic sum)
-%    \LineItem{Pos.}{Description}{Quantity}{UnitPrice}
+%  Helper macro for invoice line items (with automatic numbering and sum)
+%    \LineItem{Description}{Quantity}{UnitPrice}
 %    line total = quantity * unit price; running \Total is accumulated.
-%  \Total and \LineTotal are set globally (\xdef) so siunitx can read them
+%  The position number (\Pos) counts up by one per item.
+%  \Pos, \Total and \LineTotal are set globally (\xdef) so siunitx can read them
 %  back inside the S columns.
 % =============================================================================
 \newcommand{\Total}{0}
-\newcommand{\LineItem}[4]{%
-  \xdef\LineTotal{\fpeval{round(#3*#4,2)}}%
+\newcommand{\Pos}{0}
+\newcommand{\LineItem}[3]{%
+  \xdef\Pos{\inteval{\Pos+1}}%
+  \xdef\LineTotal{\fpeval{round(#2*#3,2)}}%
   \xdef\Total{\fpeval{round(\Total+\LineTotal,2)}}%
-  #1 & #2 & {\num[round-mode=none]{#3}} & #4 & \LineTotal \\%
+  \Pos & #1 & {\num[round-mode=none]{#2}} & #3 & \LineTotal \\%
 }
 
 % =============================================================================
@@ -210,8 +213,8 @@
     & {\textbf{Einzelpreis (\euro)}} & {\textbf{Gesamt (\euro)}} \\
   \midrule
   % tabularx typesets the body several times to measure column widths, so
-  % reset the running total on each pass to avoid multiple accumulation:
-  \noalign{\gdef\Total{0}}%
+  % reset the position and running total on each pass to avoid accumulation:
+  \noalign{\gdef\Pos{0}\gdef\Total{0}}%
   \Positionen
   \midrule
   % label goes in the 4th column, not \multicolumn (spanning the X column

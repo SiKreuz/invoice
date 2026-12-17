@@ -61,12 +61,13 @@ Quantity and unit price must be plain numbers (use a `.` as decimal point in the
 source; output is formatted German-style with `,`):
 
 ```latex
-\LineItem{1}{Nachhilfe Mathematik (Einzelstunde)}{8}{25}
-%         Pos. Beschreibung                        Menge  Einzelpreis
+\LineItem{Nachhilfe Mathematik (Einzelstunde)}{8}{25}
+%         Beschreibung                        Menge Einzelpreis
 ```
 
-The line total (`Menge × Einzelpreis`) and the **Gesamtbetrag** are calculated
-automatically — you never add anything up by hand. Add or remove `\LineItem`
+The position number (**Pos.**), the line total (`Menge × Einzelpreis`) and the
+**Gesamtbetrag** are calculated automatically — you never number or add anything
+up by hand. Add or remove `\LineItem`
 rows as needed.
 
 ## German invoice requirements (§ 14 UStG)

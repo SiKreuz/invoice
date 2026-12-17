@@ -28,11 +28,11 @@
 }
 
 % --- Line items --------------------------------------------------------------
-%  \LineItem{Pos.}{Beschreibung}{Menge}{Einzelpreis}
+%  \LineItem{Beschreibung}{Menge}{Einzelpreis}
 %  Menge and Einzelpreis must be plain numbers (use . as decimal point).
-%  The line total and the grand total are calculated automatically.
+%  The position number, line total and grand total are calculated automatically.
 \newcommand{\Positionen}{%
-  \LineItem{1}{Nachhilfe Mathematik (Einzelstunde)}{8}{25}%
-  \LineItem{2}{Nachhilfe Physik (Einzelstunde)}{4}{25}%
-  \LineItem{3}{Erstellung Übungsmaterial (Pauschale)}{1}{40}%
+  \LineItem{Nachhilfe Mathematik (Einzelstunde)}{8}{25}%
+  \LineItem{Nachhilfe Physik (Einzelstunde)}{4}{25}%
+  \LineItem{Erstellung Übungsmaterial (Pauschale)}{1}{40}%
 }
