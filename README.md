@@ -4,6 +4,9 @@ LaTeX invoice template for a German small business under **§ 19 UStG**
 (Kleinunternehmerregelung — no VAT charged). Built on KOMA-Script `scrlttr2`
 (DIN 5008 business letter) and compiles with **Tectonic**.
 
+There is a matching receipt template in the
+[`receipt`](https://github.com/SiKreuz/receipt) repo.
+
 ## Compile
 
 ```sh
@@ -104,3 +107,7 @@ Up to you, per line item:
 - Build artifacts (including `invoice.pdf`) and your `config/*.tex` files are
   git-ignored — see `.gitignore`. `invoice.tex` and the `*.example` files hold
   no personal data, so nothing private is committed.
+
+## License
+
+[MIT](LICENSE)
